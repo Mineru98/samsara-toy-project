@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "issue": 1,
+  "mode": "delegate",
+  "status": "reviewed",
+  "base": "main",
+  "mergeBase": "79ae18c8482f901c5ecac792c9047e1db5023ae2",
+  "reviewedSha": "d6f20bfec48505ac0f11f5b8cf24a39b56fefd46",
+  "coverage": {
+    "total_files": 7,
+    "reviewed_files": 7,
+    "skipped_files": []
+  },
+  "findings": [
+    {
+      "path": "apps/frontend/src/App.tsx",
+      "start_line": 134,
+      "end_line": 141,
+      "category": "bug",
+      "severity": "low",
+      "content": "resyncBoard가 getBoard의 모든 실패를 무시해, 서버 단절과 보드 삭제(404)를 구분하지 않습니다. 재현 조건: 다른 탭에서 현재 보드를 삭제한 뒤 이 탭에서 카드를 끌어 놓으면 moveCard가 실패하고 getBoard도 404로 실패합니다. 결과: 오류 알림은 뜨지만 삭제된 보드와 보드 탭이 화면에 그대로 남고, 새로고침 전까지 이 보드에 대한 이후 작업도 계속 실패합니다. 주석의 의도(서버에 연결할 수 없을 때만 화면 유지)와 '실패 시 서버 상태 복구' 조건에 맞지 않습니다. ApiError의 status가 404이면 loadWorkspace로 보드 목록까지 다시 불러오고, 연결 실패일 때만 현재 화면을 유지하는 편이 맞습니다."
+    },
+    {
+      "path": "apps/frontend/src/components/BoardView.tsx",
+      "start_line": 93,
+      "end_line": 103,
+      "category": "bug",
+      "severity": "low",
+      "content": "handleDragLeave가 포인터 좌표와 .board-columns의 사각형만 비교해, 보드 위에 겹친 다른 요소로 나간 경우를 '안쪽'으로 판정합니다. 재현 조건: 카드가 많아 세로로 스크롤된 상태에서 카드를 sticky 상단바(.topbar, z-index 20) 위로 끌거나, fixed 알림(.toast-stack)이 보드와 겹친 곳으로 끕니다. 결과: 이 요소들은 .board-columns의 자손이 아니라서 dragover와 drop이 보드에 전달되지 않는데도 표시선과 컬럼 강조는 남습니다. 표시선을 보고 놓아도 카드가 이동하지 않습니다. event.relatedTarget이 있으면 currentTarget.contains로 판정하고, 없을 때만 좌표 비교를 쓰면 해소됩니다."
+    }
+  ]
+}
