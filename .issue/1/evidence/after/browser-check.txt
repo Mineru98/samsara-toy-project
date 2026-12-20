@@ -1,0 +1,31 @@
+PASS 원본 카드 흐림 + 표시선 1개
+PASS 제자리에서는 표시선 없음
+PASS 표시선이 레이아웃을 밀지 않음
+PASS 같은 컬럼 아래로
+PASS position=1 1회 요청
+PASS 같은 컬럼 맨 위로
+PASS 새로고침 유지
+PASS 다른 컬럼 중간으로
+PASS 새로고침 유지(다른 컬럼)
+PASS 짧은 컬럼 아래 빈 공간도 놓을 위치
+PASS 빈 컬럼으로
+PASS 보드 밖에서는 표시 해제
+PASS 보드 밖에 놓으면 변화 없음
+PASS 요청 없음 + 흐림 해제
+PASS 요청 중 draggable=false
+PASS 중복 드롭 차단
+PASS 실패 알림
+PASS 실패 후 원래 순서
+PASS 다른 곳에서 삭제된 카드: 서버 상태로 복구
+PASS 서버 단절: 보드 화면 유지
+PASS 한 프레임 안에 끝난 드래그는 흐림을 남기지 않음
+PASS 편집 카드는 드래그 제외
+PASS 편집 카드 아래 위치 계산
+PASS ↓ 버튼
+PASS ↑ 버튼
+PASS 컬럼 버튼
+PASS select
+PASS 예상 밖 콘솔 오류 없음
+PASS 390 터치: ↓ 버튼
+PASS 390 터치: 컬럼+↑ 버튼으로 드래그와 같은 결과
+failures 0
