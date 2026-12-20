@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "issue": 2,
+  "mode": "delegate",
+  "status": "reviewed",
+  "base": "main",
+  "mergeBase": "79ae18c8482f901c5ecac792c9047e1db5023ae2",
+  "reviewedSha": "551b6539619ca9683a08ca938118fbec81a58a39",
+  "coverage": {
+    "total_files": 1,
+    "reviewed_files": 1,
+    "skipped_files": []
+  },
+  "findings": [
+    {
+      "path": "apps/frontend/src/styles.css",
+      "start_line": 383,
+      "end_line": 383,
+      "category": "bug",
+      "severity": "medium",
+      "content": "화살표가 stroke='%23172b4d' 로 색이 고정된 배경 SVG 라서 강제 색상 모드(forced-colors: active, Windows 고대비)에서 보이지 않을 수 있다. 강제 색상 모드는 select 의 background-color 를 시스템 Canvas(어두운 테마에서는 검정)로 바꾸지만 url() 배경 이미지는 그대로 두므로, 짙은 남색 화살표가 검은 바탕에 묻힌다. appearance: none 으로 네이티브 화살표를 없앴기 때문에 대체 화살표가 사라지면 이 select 가 드롭다운임을 알 수 없다. 이 파일 전체에 forced-colors 와 prefers-contrast 미디어 쿼리가 하나도 없다(grep 확인). 제안: 화살표를 mask-image 와 background-color: currentColor 로 그리거나(시스템 텍스트색을 따라감), @media (forced-colors: active) 에서 CanvasText 기반 화살표로 바꾼다. 같은 이유로 색을 토큰(--text-primary)에서 따라가지 못하므로 토큰이 바뀌면 SVG 의 #172b4d 를 따로 고쳐야 한다."
+    },
+    {
+      "path": "apps/frontend/src/styles.css",
+      "start_line": 382,
+      "end_line": 382,
+      "category": "bug",
+      "severity": "low",
+      "content": "appearance: none 이후 disabled 상태가 시각적으로 구분되지 않는다. 사용처 CardItem.tsx:171 은 disabled={busy} 를 쓰는데, 이 파일에 select:disabled 나 .column-select:disabled 규칙이 없고(grep 확인) 공통 규칙이 color: inherit 를 지정해 UA 의 disabled 글자색도 덮는다. 네이티브 외형일 때는 브라우저가 흐리게 그려 주었지만 appearance: none 이면 그렇지 않아, busy 중에도 평소와 똑같이 활성처럼 보이고 화살표도 불투명하게 남는다. 제안: .column-select:disabled { opacity: 0.6; cursor: not-allowed; } 처럼 화살표 배경까지 함께 흐려지는 규칙을 추가한다."
+    }
+  ]
+}
