@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type DragEvent, type FormEvent } from 'react';
 import type { BoardDetail } from '../api/types';
+import { insertIndexAt, resolveCardDrop, type CardDropTarget } from '../utils/cardDrop';
 import { ColumnCardList } from './ColumnCardList';
 
 interface BoardViewProps {
@@ -30,6 +31,8 @@ export function BoardView({
   onDeleteCard,
 }: BoardViewProps) {
   const [newColumnTitle, setNewColumnTitle] = useState('');
+  const [draggingCardId, setDraggingCardId] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<CardDropTarget | null>(null);
   const totalCards = board.columns.reduce((sum, col) => sum + col.cards.length, 0);
   const firstCardId = board.columns.find((col) => col.cards.length > 0)?.cards[0]?.id;
 
@@ -41,6 +44,73 @@ export function BoardView({
     const ok = await onCreateColumn(board.id, newColumnTitle.trim());
     if (ok) {
       setNewColumnTitle('');
+    }
+  }
+
+  function endDrag() {
+    setDraggingCardId(null);
+    setDropTarget(null);
+  }
+
+  // Matches columns by x only, so the space below a short column still accepts a drop.
+  function findDropTarget(event: DragEvent<HTMLElement>): CardDropTarget | null {
+    if (draggingCardId === null || busy) {
+      return null;
+    }
+    const columnElement = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>('[data-column-id]'),
+    ).find((element) => {
+      const rect = element.getBoundingClientRect();
+      return event.clientX >= rect.left && event.clientX <= rect.right;
+    });
+    const columnId = columnElement?.dataset.columnId;
+    if (!columnElement || !columnId) {
+      return null;
+    }
+    const cardRects = Array.from(columnElement.querySelectorAll('[data-card-id]'), (element) =>
+      element.getBoundingClientRect(),
+    );
+    return resolveCardDrop(
+      board.columns,
+      draggingCardId,
+      columnId,
+      insertIndexAt(cardRects, event.clientY),
+    );
+  }
+
+  function handleDragOver(event: DragEvent<HTMLElement>) {
+    if (draggingCardId === null) {
+      return;
+    }
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    const next = findDropTarget(event);
+    setDropTarget((prev) =>
+      prev?.columnId === next?.columnId && prev?.insertIndex === next?.insertIndex ? prev : next,
+    );
+  }
+
+  function handleDragLeave(event: DragEvent<HTMLElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const inside =
+      event.clientX > rect.left &&
+      event.clientX < rect.right &&
+      event.clientY > rect.top &&
+      event.clientY < rect.bottom;
+    if (!inside) {
+      setDropTarget(null);
+    }
+  }
+
+  function handleDrop(event: DragEvent<HTMLElement>) {
+    if (draggingCardId === null) {
+      return;
+    }
+    event.preventDefault();
+    const target = findDropTarget(event);
+    endDrag();
+    if (target) {
+      void onMoveCard(draggingCardId, target.columnId, target.position);
     }
   }
 
@@ -65,7 +135,12 @@ export function BoardView({
         </div>
       </section>
 
-      <div className="board-columns">
+      <div
+        className="board-columns"
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
         {board.columns.map((column, index) => (
           <ColumnCardList
             key={column.id}
@@ -75,6 +150,10 @@ export function BoardView({
             isFirstColumn={index === 0}
             spotlightCardId={firstCardId}
             busy={busy}
+            draggingCardId={draggingCardId}
+            dropIndex={dropTarget?.columnId === column.id ? dropTarget.insertIndex : null}
+            onCardDragStart={setDraggingCardId}
+            onCardDragEnd={endDrag}
             onRenameColumn={onRenameColumn}
             onReorderColumn={onReorderColumn}
             onDeleteColumn={onDeleteColumn}

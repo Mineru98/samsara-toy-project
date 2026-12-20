@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { Fragment, useState, type FormEvent } from 'react';
 import type { ColumnWithCards } from '../api/types';
 import { CardItem } from './CardItem';
 import { CreateCardForm } from './CreateCardForm';
@@ -10,6 +10,10 @@ interface ColumnCardListProps {
   readonly isFirstColumn: boolean;
   readonly spotlightCardId?: string;
   readonly busy: boolean;
+  readonly draggingCardId: string | null;
+  readonly dropIndex: number | null;
+  readonly onCardDragStart: (cardId: string) => void;
+  readonly onCardDragEnd: () => void;
   readonly onRenameColumn: (columnId: string, title: string) => Promise<boolean>;
   readonly onReorderColumn: (columnId: string, position: number) => Promise<boolean>;
   readonly onDeleteColumn: (columnId: string) => Promise<boolean>;
@@ -46,6 +50,10 @@ export function ColumnCardList({
   isFirstColumn,
   spotlightCardId,
   busy,
+  draggingCardId,
+  dropIndex,
+  onCardDragStart,
+  onCardDragEnd,
   onRenameColumn,
   onReorderColumn,
   onDeleteColumn,
@@ -70,7 +78,9 @@ export function ColumnCardList({
 
   return (
     <section
-      className={`kanban-column ${accentClassForTitle(column.title)}`}
+      className={`kanban-column ${accentClassForTitle(column.title)}${
+        dropIndex === null ? '' : ' kanban-column--drop-target'
+      }`}
       aria-label={`${column.title} 컬럼`}
       data-column-id={column.id}
     >
@@ -172,21 +182,29 @@ export function ColumnCardList({
           <p className="column-empty">아직 카드가 없습니다</p>
         ) : (
           column.cards.map((card, cardIndex) => (
-            <CardItem
-              key={card.id}
-              card={card}
-              cardIndex={cardIndex}
-              totalCardsInColumn={column.cards.length}
-              columnIndex={columnIndex}
-              columns={columns}
-              isSpotlightCard={card.id === spotlightCardId}
-              busy={busy}
-              onUpdate={onUpdateCard}
-              onMove={onMoveCard}
-              onDelete={onDeleteCard}
-            />
+            <Fragment key={card.id}>
+              {dropIndex === cardIndex ? <div className="card-drop-indicator" aria-hidden="true" /> : null}
+              <CardItem
+                card={card}
+                cardIndex={cardIndex}
+                totalCardsInColumn={column.cards.length}
+                columnIndex={columnIndex}
+                columns={columns}
+                isSpotlightCard={card.id === spotlightCardId}
+                busy={busy}
+                isDragging={card.id === draggingCardId}
+                onDragStart={onCardDragStart}
+                onDragEnd={onCardDragEnd}
+                onUpdate={onUpdateCard}
+                onMove={onMoveCard}
+                onDelete={onDeleteCard}
+              />
+            </Fragment>
           ))
         )}
+        {column.cards.length > 0 && dropIndex === column.cards.length ? (
+          <div className="card-drop-indicator" aria-hidden="true" />
+        ) : null}
       </div>
 
       <footer className="kanban-column__footer">

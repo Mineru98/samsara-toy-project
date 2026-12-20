@@ -130,6 +130,16 @@ export function App() {
     }
   }
 
+  // Keeps the current view when the server is unreachable; runAction reports the move error afterwards.
+  async function resyncBoard(boardId: string): Promise<void> {
+    try {
+      const activeBoard = await api.getBoard(boardId);
+      setState((prev) => (prev.kind === 'ready' ? { ...prev, activeBoard } : prev));
+    } catch {
+      return;
+    }
+  }
+
   const activeBoardId = state.kind === 'ready' ? state.activeBoard.id : undefined;
 
   async function handleCreateStarterBoard() {
@@ -293,7 +303,12 @@ export function App() {
           }
           onMoveCard={(cardId, targetColumnId, position) =>
             runAction('카드를 이동하지 못했습니다', async () => {
-              await api.moveCard(cardId, { targetColumnId, position });
+              try {
+                await api.moveCard(cardId, { targetColumnId, position });
+              } catch (error) {
+                await resyncBoard(state.activeBoard.id);
+                throw error;
+              }
               return activeBoardId;
             })
           }
