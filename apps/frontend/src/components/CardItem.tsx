@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type DragEvent, type FormEvent } from 'react';
 import type { Card, ColumnWithCards } from '../api/types';
 
 interface CardItemProps {
@@ -9,6 +9,9 @@ interface CardItemProps {
   readonly columns: readonly ColumnWithCards[];
   readonly isSpotlightCard: boolean;
   readonly busy: boolean;
+  readonly isDragging: boolean;
+  readonly onDragStart: (cardId: string) => void;
+  readonly onDragEnd: () => void;
   readonly onUpdate: (cardId: string, input: { title: string; description: string }) => Promise<boolean>;
   readonly onMove: (cardId: string, targetColumnId: string, position?: number) => Promise<boolean>;
   readonly onDelete: (cardId: string) => Promise<boolean>;
@@ -22,6 +25,9 @@ export function CardItem({
   columns,
   isSpotlightCard,
   busy,
+  isDragging,
+  onDragStart,
+  onDragEnd,
   onUpdate,
   onMove,
   onDelete,
@@ -55,9 +61,17 @@ export function CardItem({
     }
   }
 
+  function handleDragStart(event: DragEvent<HTMLElement>) {
+    event.dataTransfer.effectAllowed = 'move';
+    // Firefox needs data to start a drag; a custom type keeps it out of text inputs.
+    event.dataTransfer.setData('application/x-workboard-card', card.id);
+    // Wait a frame so the browser snapshots the card before it is dimmed.
+    requestAnimationFrame(() => onDragStart(card.id));
+  }
+
   if (editing) {
     return (
-      <article className="kanban-card kanban-card--editing">
+      <article className="kanban-card kanban-card--editing" data-card-id={card.id}>
         <form className="card-form" onSubmit={(e) => void handleSave(e)}>
           <input
             type="text"
@@ -102,8 +116,11 @@ export function CardItem({
 
   return (
     <article
-      className="kanban-card"
+      className={`kanban-card${isDragging ? ' kanban-card--dragging' : ''}`}
       data-card-id={card.id}
+      draggable={!busy}
+      onDragStart={handleDragStart}
+      onDragEnd={onDragEnd}
       data-spotlight={isSpotlightCard ? 'first-card' : undefined}
     >
       <div className="kanban-card__top">
