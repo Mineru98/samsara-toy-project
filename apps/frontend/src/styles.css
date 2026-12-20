@@ -385,6 +385,19 @@ select:focus {
   background-position: right 10px center;
 }
 
+.column-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .column-select {
+    padding: 4px 6px;
+    appearance: auto;
+    background-image: none;
+  }
+}
+
 .kanban-card__actions {
   display: flex;
   align-items: center;
