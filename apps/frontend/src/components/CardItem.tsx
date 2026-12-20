@@ -1,4 +1,4 @@
-import { useState, type DragEvent, type FormEvent } from 'react';
+import { useRef, useState, type DragEvent, type FormEvent } from 'react';
 import type { Card, ColumnWithCards } from '../api/types';
 
 interface CardItemProps {
@@ -35,6 +35,7 @@ export function CardItem({
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(card.title);
   const [description, setDescription] = useState(card.description);
+  const dragFrameRef = useRef(0);
 
   const prevColumn = columnIndex > 0 ? columns[columnIndex - 1] : undefined;
   const nextColumn = columnIndex < columns.length - 1 ? columns[columnIndex + 1] : undefined;
@@ -66,7 +67,12 @@ export function CardItem({
     // Firefox needs data to start a drag; a custom type keeps it out of text inputs.
     event.dataTransfer.setData('application/x-workboard-card', card.id);
     // Wait a frame so the browser snapshots the card before it is dimmed.
-    requestAnimationFrame(() => onDragStart(card.id));
+    dragFrameRef.current = requestAnimationFrame(() => onDragStart(card.id));
+  }
+
+  function handleDragEnd() {
+    cancelAnimationFrame(dragFrameRef.current);
+    onDragEnd();
   }
 
   if (editing) {
@@ -120,7 +126,7 @@ export function CardItem({
       data-card-id={card.id}
       draggable={!busy}
       onDragStart={handleDragStart}
-      onDragEnd={onDragEnd}
+      onDragEnd={handleDragEnd}
       data-spotlight={isSpotlightCard ? 'first-card' : undefined}
     >
       <div className="kanban-card__top">

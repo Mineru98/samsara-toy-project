@@ -130,7 +130,7 @@ export function App() {
     }
   }
 
-  // Keeps the current view when the server is unreachable; the move error is already reported.
+  // Keeps the current view when the server is unreachable; runAction reports the move error afterwards.
   async function resyncBoard(boardId: string): Promise<void> {
     try {
       const activeBoard = await api.getBoard(boardId);
