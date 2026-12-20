@@ -6,7 +6,24 @@
 
 ## 변경 전후
 
-TBD_IMAGES
+### 1440x900
+
+| 전 | 후 |
+| --- | --- |
+| ![보드 1440px - 전](https://raw.githubusercontent.com/Mineru98/samsara-toy-project/main/.issue/2/evidence/before/board-1440.webp) | ![보드 1440px - 후](https://raw.githubusercontent.com/Mineru98/samsara-toy-project/main/.issue/2/evidence/after/board-1440.webp) |
+
+<details>
+<summary>390x844 · 긴 컬럼 이름 390x844</summary>
+
+| 전 (390px) | 후 (390px) |
+| --- | --- |
+| ![보드 390px - 전](https://raw.githubusercontent.com/Mineru98/samsara-toy-project/main/.issue/2/evidence/before/board-390.webp) | ![보드 390px - 후](https://raw.githubusercontent.com/Mineru98/samsara-toy-project/main/.issue/2/evidence/after/board-390.webp) |
+
+| 전 (390px, 긴 컬럼 이름) | 후 (390px, 긴 컬럼 이름) |
+| --- | --- |
+| ![보드 390px 긴 컬럼 이름 - 전](https://raw.githubusercontent.com/Mineru98/samsara-toy-project/main/.issue/2/evidence/before/board-390-long.webp) | ![보드 390px 긴 컬럼 이름 - 후](https://raw.githubusercontent.com/Mineru98/samsara-toy-project/main/.issue/2/evidence/after/board-390-long.webp) |
+
+</details>
 
 빨간 박스가 변경 구간(첫 번째 카드의 푸터)입니다. 화살표가 오른쪽 테두리에서 왼쪽으로 옮겨졌습니다.
 
