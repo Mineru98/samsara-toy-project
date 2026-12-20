@@ -371,13 +371,13 @@ select:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
 }
 
 .column-select {
   width: auto;
   max-width: 150px;
-  padding: 4px 6px;
+  padding: 4px 12px 4px 6px;
   font-size: 0.78rem;
 }
 
